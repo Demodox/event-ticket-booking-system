@@ -7,8 +7,7 @@ from app.models.event import Event
 from app.models.booking import Booking
 
 def _as_utc(value: datetime) -> datetime:
-    # PostgreSQL returns timezone-aware values when the column is timezone=True.
-    # This helper also makes comparisons safe for any test fixtures.
+    
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 def book_tickets(db: Session, user_id: int, event_id: int, tickets: int):
@@ -22,7 +21,6 @@ def book_tickets(db: Session, user_id: int, event_id: int, tickets: int):
     if event.available_seats < tickets:
         raise HTTPException(status_code=409, detail="Not enough seats available")
 
-    # The row lock protects concurrent PostgreSQL bookings for this event.
     event.available_seats -= tickets
     booking = Booking(
         user_id=user_id,
